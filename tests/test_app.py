@@ -182,6 +182,30 @@ def test_promise_drop_and_limits(app, mum):
     assert other.post(f"/api/promises/{promises[1]['id']}/done").status_code == 404
 
 
+def test_one_signature_covers_several_jobs(app, mum):
+    k = add_kid(mum, "Ava")
+    pax = mum.post("/api/trips", json={"kid_ids": [k], "distance_km": 50, "minutes": 60}).get_json()["trip"]["passengers"][0]
+    tasks = state(mum)["tasks"]
+    kid = app.test_client()
+    page = kid.get(f"/r/{pax['token']}").get_data(as_text=True)
+    assert 'type="checkbox" name="task_id"' in page and "Rub it out" in page
+    a, b, c = tasks[0]["id"], tasks[1]["id"], tasks[2]["id"]
+    name = {t["id"]: t["name"] for t in tasks}
+    labels = lambda: sorted(p["label"] for p in state(mum)["promises"])
+    r = kid.post(f"/r/{pax['token']}/promise", data={"task_id": [a, b, b, "junk"], "due": "today", "signature": SIG})
+    assert r.status_code == 302 and "signed=1" in r.location
+    promises = state(mum)["promises"]
+    assert labels() == sorted([name[a], name[b]]) and all(p["signature"] == SIG for p in promises)
+    kid.post(f"/r/{pax['token']}/promise", data={"task_id": [a, c], "due": "today", "signature": SIG})  # a already promised
+    assert labels() == sorted([name[a], name[b], name[c]])
+    kid.post(f"/r/{pax['token']}/promise", data={"task_id": [t["id"] for t in tasks], "due": "today"})
+    assert len(state(mum)["promises"]) == 8  # still capped
+    other = app.test_client(); other.post("/api/family", json={"family_name": "Other", "parent_name": "X"})
+    mum.post(f"/api/promises/{state(mum)['promises'][0]['id']}/drop")  # free a slot
+    kid.post(f"/r/{pax['token']}/promise", data={"task_id": [state(other)["tasks"][0]["id"]], "due": "today"})
+    assert len(state(mum)["promises"]) == 7  # another family's job is ignored
+
+
 def test_live_surcharges_count_and_cap(mum):
     k = add_kid(mum, "Keelah")
     # 3 flag + 0 + 0 + guest 3x2 + directions 2 + backseat capped at 10 x 3 = 41

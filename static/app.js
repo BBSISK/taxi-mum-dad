@@ -1,5 +1,5 @@
 'use strict';
-const APP_VERSION = 20;
+const APP_VERSION = 21;
 /* Taxi of Mum & Dad - vanilla JS PWA. No build step, no framework. */
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -188,9 +188,10 @@ const VIEWS = {
     ${code ? '' : `
     <div class="card">
       <h2 style="margin-top:0">🚖 Start your taxi firm</h2>
-      <label class="f" for="w-fam">Firm name</label>
-      <input id="w-fam" type="text" maxlength="80" placeholder="e.g. Murphy Cabs Ltd.">
-      <label class="f" for="w-name">Your driver name</label>
+      <label class="f" for="w-fam">Your taxi firm's name</label>
+      <p class="small muted" style="margin:-2px 0 6px">Your family's pretend taxi company. It goes at the top of every receipt. Not your own name, that's next.</p>
+      <input id="w-fam" type="text" maxlength="80" placeholder="e.g. Murphy Cabs, The Byrne Express">
+      <label class="f" for="w-name">Your driver name (what the kids call you)</label>
       <input id="w-name" type="text" maxlength="40" placeholder="Mum, Dad, Da, Mam…">
       <label class="f">Your face</label>
       ${emojiPicker('new', PARENT_EMOJI)}
@@ -504,7 +505,7 @@ const VIEWS = {
 
     <div class="card">
       <h2 style="margin-top:0">🚖 Taxi firm &amp; fares</h2>
-      <label class="f" for="f-name">Firm name</label><input id="f-name" type="text" maxlength="80" value="${esc(f.name)}">
+      <label class="f" for="f-name">Your taxi firm's name</label><input id="f-name" type="text" maxlength="80" value="${esc(f.name)}">
       <label class="f" for="f-cur">Currency name</label><input id="f-cur" type="text" maxlength="30" value="${esc(f.currency)}">
       <div class="grid2">
         <div><label class="f" for="f-flag">Flag fall</label><input id="f-flag" type="number" step="0.1" min="0" value="${f.flag_fall}"></div>

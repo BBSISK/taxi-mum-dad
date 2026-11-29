@@ -908,7 +908,7 @@ def register_routes(app):
             "receipt.html", pax=pax, trip=trip, fam=fam, kid=pax.kid, driver=trip.driver,
             when=local_time(trip.created_at), balance=kid_balance(pax.kid_id), tasks=tasks,
             promises=[promise_json(p) for p in promises], due_choices=DUE_CHOICES,
-            can_promise=len(promises) < MAX_OPEN_PROMISES,
+            can_promise=len(promises) < MAX_OPEN_PROMISES, slots_left=MAX_OPEN_PROMISES - len(promises),
             promised_task_ids={p.task_id for p in promises},
             thanks=request.args.get("thanks") == "1", signed=request.args.get("signed") == "1"))
         resp.headers["X-Robots-Tag"] = "noindex"
@@ -929,18 +929,26 @@ def register_routes(app):
     @app.post("/r/<token>/promise")
     def make_promise(token):
         pax = get_passenger(token)
-        task = db.session.get(Task, int(clamp_num(request.form.get("task_id"), 0, 10**9)))
         open_promises = Promise.query.filter_by(kid_id=pax.kid_id, status="promised").all()
-        if (not task or task.family_id != pax.trip.family_id or not task.active
-                or len(open_promises) >= MAX_OPEN_PROMISES
-                or any(p.task_id == task.id for p in open_promises)):
+        taken = {p.task_id for p in open_promises}
+        ids = []  # one signature can cover several jobs; keep the order picked, drop repeats
+        for raw in request.form.getlist("task_id")[:MAX_OPEN_PROMISES]:
+            tid = int(clamp_num(raw, 0, 10**9))
+            if tid and tid not in ids and tid not in taken:
+                ids.append(tid)
+        tasks = {t.id: t for t in Task.query.filter(Task.id.in_(ids), Task.family_id == pax.trip.family_id,
+                                                    Task.active.is_(True)).all()} if ids else {}
+        picked = [tasks[i] for i in ids if i in tasks][:MAX_OPEN_PROMISES - len(open_promises)]
+        if not picked:
             return redirect(url_for("receipt", token=token) + "#promise")
         sig = request.form.get("signature") or ""
         if not sig.startswith("data:image/png;base64,") or len(sig) > SIGNATURE_MAX:
             sig = None
-        db.session.add(Promise(family_id=pax.trip.family_id, kid_id=pax.kid_id, passenger_id=pax.id,
-                               task_id=task.id, label=task.name, emoji=task.emoji, credits=task.credits,
-                               due_on=due_date(request.form.get("due")), signature=sig))
+        due = due_date(request.form.get("due"))
+        for task in picked:
+            db.session.add(Promise(family_id=pax.trip.family_id, kid_id=pax.kid_id, passenger_id=pax.id,
+                                   task_id=task.id, label=task.name, emoji=task.emoji, credits=task.credits,
+                                   due_on=due, signature=sig))
         db.session.commit()
         return redirect(url_for("receipt", token=token, signed=1) + "#promises")
 
