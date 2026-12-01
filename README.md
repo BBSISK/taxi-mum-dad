@@ -1,15 +1,18 @@
 # 🚕 Taxi of Mum & Dad
 
-**A fun family web app: every lift goes on the kids' tab, and they pay it off with jobs.**
+**A fun family app for iPhone and the web: every lift goes on the kids' tab, and they pay it off with jobs.**
+
+[![Download on the App Store](https://img.shields.io/badge/App_Store-Download-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/ie/app/taxi-of-mum-dad/id6840149708)
 
 A parent starts the meter when they drive the kids somewhere. The app times the trip and measures the distance, and the
 front-seat passenger can tap cheeky surcharges along the way ("Backseat driver +3"). At the end the app prints a receipt
 that goes to the kid on WhatsApp or by QR code. The fare lands on the kid's tab, and they pay it off with jobs: dishes, a
 tidy room, an outdoor afternoon instead of games, or visiting Granny.
 
-- **Live (EU-hosted):** https://taxi-mum-dad-eu.onrender.com
+- **App Store (iPhone, Ireland & UK):** https://apps.apple.com/ie/app/taxi-of-mum-dad/id6840149708
+- **Web app (EU-hosted):** https://taxi-mum-dad-eu.onrender.com
 - **Principles:** minimal friction, KISS, fun, privacy by design
-- **Status:** live and in early testing with families (November 2026)
+- **Status:** live on the App Store (approved November 2026); Android in closed testing on Google Play
 
 ## Who uses it
 
@@ -42,7 +45,7 @@ passwords or emails.
 - **Built-in sharing:** branded WhatsApp receipt footer, a "know a parent who's a taxi too?" share card, and Open Graph
   preview images for link cards.
 
-## iPhone app (App Store)
+## iPhone app ([App Store](https://apps.apple.com/ie/app/taxi-of-mum-dad/id6840149708))
 
 A separate Capacitor 8 project (`taxi-ios`, bundle ID `com.bbsisk.taximumdad`) loads the live site inside a native
 shell. `static/native.js` switches on native extras only inside the app shells: the native share sheet for share links,
